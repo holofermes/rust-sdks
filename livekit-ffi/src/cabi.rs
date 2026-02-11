@@ -103,6 +103,16 @@ pub unsafe extern "C" fn livekit_ffi_request(
     }
 }
 
+// ARMV7 C ABI FIX: ARM32-specific fix for handle ID conversion
+#[cfg(target_arch = "arm")]
+#[no_mangle]
+pub extern "C" fn livekit_ffi_drop_handle(handle_id_raw: usize) -> bool {
+    // On ARM32: Convert platform-appropriate usize to internal u64
+    let handle_id: FfiHandleId = handle_id_raw as u64;
+    FFI_SERVER.drop_handle(handle_id)
+}
+
+#[cfg(not(target_arch = "arm"))]
 #[no_mangle]
 pub extern "C" fn livekit_ffi_drop_handle(handle_id: FfiHandleId) -> bool {
     FFI_SERVER.drop_handle(handle_id)
